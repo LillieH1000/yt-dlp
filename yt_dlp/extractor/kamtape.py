@@ -58,16 +58,12 @@ class KamTapeVideoIE(InfoExtractor):
         video_url = f'https://www.kamtape.com/get_video?video_id={video_id}&{video_ext}=1'
 
         return {
-            '_type': 'playlist',
-            'id': display_id,
-            'entries': _entries([page_json] if site_type == 'video' else page_json['content']),
-            'thumbnail': self._og_search_thumbnail(webpage),
-            **traverse_obj(page_json, {
-                'description': ('description', {str.strip}, filter),
-                'title': ('title', {str}),
-                'tags': ('keywords', ..., 'label', {str}),
-                'modified_timestamp': ('modifiedAt', {parse_iso8601}),
-                'timestamp': ('createdAt', {parse_iso8601}),
-                'categories': ('categories', ..., 'label', {str}),
-            }),
+            'id': video_id,
+            'ext': video_ext,
+            'url': url_or_none(video_url),
+            'description': self._html_search_meta('description', webpage),
+            'title': self._html_search_meta('title', webpage),
+            'tags': [self._html_search_meta('og:video:tag', webpage)],
+            'duration': int_or_none(self._html_search_meta('og:video:duration', webpage)),
+            'timestamp': unified_timestamp(self._html_search_meta('og:video:release_date', webpage)),
         }
