@@ -51,45 +51,11 @@ class KamTapeVideoIE(InfoExtractor):
     ]
 
     def _real_extract(self, url):
-        site_type, display_id = self._match_valid_url(url).group('type', 'id')
-        webpage = self._download_webpage(url, display_id)
-        nextjs_json = self._search_nextjs_data(webpage, display_id)['props']['pageProps']
-        page_json = nextjs_json['video'] if site_type == 'video' else nextjs_json['article']
+        video_id = self._match_id(url)
+        webpage = self._download_webpage(url, video_id)
 
-        def _entries(items):
-            for item in items:
-                if item['__typename'] in ('VideoElement', 'Video'):
-                    formats, subtitle = self._extract_m3u8_formats_and_subtitles(
-                        traverse_obj(item, (('videoAsset', 'asset'), 'formats', 0,
-                                            'url', {url_or_none}), get_all=False), str(item['id']), ext='mp4')
-
-                    yield {
-                        'formats': formats,
-                        'subtitles': subtitle,
-                        **traverse_obj(item, {
-                            'thumbnails': (
-                                ('videoAsset', 'asset'), 'imageAsset', ..., ..., {
-                                    'url': ('url', {url_or_none}),
-                                    'width': ('width', {int_or_none}),
-                                    'height': ('height', {int_or_none}),
-                                },
-                            ),
-                            'duration': (('videoAsset', 'asset'), 'durationInSeconds', {int}, any),
-                            'description': ('description', {str.strip}, filter),
-                            'title': ('title', {str}),
-                            'id': ('id', {str}),
-                        }),
-                    }
-
-                elif item['__typename'] == 'AudioElement':
-                    yield {
-                        **traverse_obj(item, {
-                            'url': ('asset', 'formats', 0, 'url', {url_or_none}),
-                            'description': ('description', {str.strip}, filter),
-                            'title': ('title', {str}),
-                            'id': ('id', {str}),
-                        }),
-                    }
+        video_ext = mimetype2ext(self._html_search_meta('og:video:type', webpage))
+        video_url = f'https://www.kamtape.com/get_video?video_id={video_id}&{video_ext}=1'
 
         return {
             '_type': 'playlist',
