@@ -2,7 +2,7 @@ from .common import InfoExtractor
 from ..utils import int_or_none, parse_iso8601, traverse_obj, url_or_none
 
 
-class NOSNLArticleIE(InfoExtractor):
+class KamTapeVideoIE(InfoExtractor):
     _VALID_URL = r'https?://nos\.nl/(?:[\w-]+/)?(?:(?P<type>video)|[\w-]+)/(?P<id>\d+)-[\w-]+'
     _TESTS = [
         {
