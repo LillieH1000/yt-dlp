@@ -1,5 +1,5 @@
 from .common import InfoExtractor
-from ..utils import int_or_none, mimetype2ext, parse_iso8601, traverse_obj, unified_timestamp, url_or_none
+from ..utils import int_or_none, mimetype2ext, unified_timestamp, url_or_none
 
 
 class KamTapeVideoIE(InfoExtractor):
